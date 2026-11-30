@@ -10,7 +10,7 @@
 
 > **Choose your AI.** Atlas works on seven kinds of AI account, and you can switch at any time, even for a single chat. An agent that works all day uses a lot: on a plan, a bigger plan lasts much longer; on an API key, set a spending limit at the provider. See [Choose your AI](#choose-your-ai).
 
-> **Atlas is a fork of [Tarsee](https://github.com/projectservan8n/Tarsee), used under the MIT license.** To run Atlas, create a Railway service from this repository.
+> **Atlas is a fork of [Tarsee](https://github.com/projectservan8n/Tarsee), used under the MIT license.** To run your own, follow the [setup guide](docs/SETUP-GUIDE.md).
 
 ---
 
@@ -65,6 +65,8 @@ Atlas wraps the vendors' own agents — not a fork, not a rewrite. Claude models
 ---
 
 ## Quick Start (Railway)
+
+**New to this? Follow the [step-by-step setup guide](docs/SETUP-GUIDE.md):** plain steps for setting up your own Atlas, and its 3D office, in about 30 minutes.
 
 1. In Railway, create a new project from this GitHub repository and add a volume mounted at `/data`
 2. **Change the `SETUP_PASSWORD`** — this is your 4-digit PIN to access the web UI. Everything else is pre-configured.
