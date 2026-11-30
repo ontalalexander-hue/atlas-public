@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="atlas">
+<head>
+  <meta charset="utf-8">
+  <!-- Apply saved theme BEFORE any CSS loads — prevents a flash of the
+       default palette on every pageload for users who picked a non-default
+       theme. Falls back to atlas if nothing is saved. -->
+  <script src="/js/theme-boot.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atlas">
+  <meta name="format-detection" content="telephone=no">
+  <!-- After sign-in, js/brand-icon.js adds the icon's version to these links, so a new icon from Settings is fetched
+       at once instead of the one the browser kept. -->
+  <link rel="manifest" href="/manifest.json">
+  <title>Atlas</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Design System -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <!-- Theme overrides — each file is scoped to [data-theme="NAME"] so only
+       the matching one takes effect. Loading all at once keeps theme
+       switching instant (no stylesheet fetch). -->
+  <link rel="stylesheet" href="/css/themes/atlas.css">
+  <link rel="stylesheet" href="/css/themes/warm-charcoal.css">
+  <link rel="stylesheet" href="/css/themes/noir.css">
+  <link rel="stylesheet" href="/css/themes/solarized-light.css">
+  <link rel="stylesheet" href="/css/themes/jarvis-blue.css">
+  <link rel="stylesheet" href="/css/utilities.css">
+  <!-- Component Styles -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/chat-ui.css">   <!-- the sidebar, the reading column, the steps, the composer -->
+  <link rel="stylesheet" href="/css/usage.css">     <!-- the Usage page and the line under each reply (js/usage.js) -->
+  <link rel="stylesheet" href="/css/chat-files.css">   <!-- the files in a chat: cards (js/chat-files.js) -->
+  <link rel="stylesheet" href="/css/file-viewer.css">  <!-- and the viewer they open in (js/file-viewer.js) -->
+
+  <link rel="stylesheet" href="/css/voice.css">
+  <link rel="stylesheet" href="/css/console.css">
+  <link rel="stylesheet" href="/css/files.css">
+  <link rel="stylesheet" href="/css/dialogs.css">
+  <link rel="stylesheet" href="/css/brand-icon.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen" style="display:none">
+    <!-- Desktop: classic card login -->
+    <div class="login-card desktop-only">
+      <div class="logo-large"><img src="/icon-192.png" alt="Atlas" class="avatar-img"></div>
+      <h1>Atlas</h1>
+      <p>Your personal AI operating partner</p>
+      <div id="loginError" class="error"></div>
+      <form id="loginForm">
+        <input type="text" name="username" value="admin" autocomplete="username" style="display:none" aria-hidden="true">
+        <div class="form-group">
+          <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-2">
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <!-- Mobile: iOS-style PIN pad -->
+    <div class="pin-pad mobile-only" id="pinPad">
+      <div class="pin-logo"><img src="/icon-192.png" alt="Atlas" class="avatar-img"></div>
+      <div class="pin-title">Atlas</div>
+      <div id="pinError" class="pin-error"></div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-grid" role="group" aria-label="PIN entry keypad">
+        <button class="pin-key" data-digit="1" aria-label="1"><span class="pin-digit">1</span></button>
+        <button class="pin-key" data-digit="2" aria-label="2 ABC"><span class="pin-digit">2</span><span class="pin-letters">ABC</span></button>
+        <button class="pin-key" data-digit="3" aria-label="3 DEF"><span class="pin-digit">3</span><span class="pin-letters">DEF</span></button>
+        <button class="pin-key" data-digit="4" aria-label="4 GHI"><span class="pin-digit">4</span><span class="pin-letters">GHI</span></button>
+        <button class="pin-key" data-digit="5" aria-label="5 JKL"><span class="pin-digit">5</span><span class="pin-letters">JKL</span></button>
+        <button class="pin-key" data-digit="6" aria-label="6 MNO"><span class="pin-digit">6</span><span class="pin-letters">MNO</span></button>
+        <button class="pin-key" data-digit="7" aria-label="7 PQRS"><span class="pin-digit">7</span><span class="pin-letters">PQRS</span></button>
+        <button class="pin-key" data-digit="8" aria-label="8 TUV"><span class="pin-digit">8</span><span class="pin-letters">TUV</span></button>
+        <button class="pin-key" data-digit="9" aria-label="9 WXYZ"><span class="pin-digit">9</span><span class="pin-letters">WXYZ</span></button>
+        <button class="pin-key pin-key-empty" aria-hidden="true"></button>
+        <button class="pin-key" data-digit="0" aria-label="0"><span class="pin-digit">0</span></button>
+        <button class="pin-key pin-key-delete" id="pinDelete" aria-label="Delete last digit">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 12 12)"/><path d="M19 6H9l-5 6 5 6h10a1 1 0 001-1V7a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <button type="button" class="pin-use-password" id="pinUsePassword">Use password instead</button>
+    </div>
+  </div>
+
+  <!-- Setup Wizard (first-time only) -->
+  <div id="setupWizard" class="setup-wizard" style="display:none">
+    <div class="setup-card" id="setupContent"></div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appScreen" class="app" style="display:none">
+
+    <!-- Sidebar -->
+    <!-- Sidebar: the main menu, as on claude.ai. New chat and search at the top, then every chat grouped by where it
+         lives (Web, Telegram, Discord, WhatsApp, Email, Slack), plain rows with a quiet time (js/chat.js
+         renderChannelList, rules in js/chat-core.js), Usage, Settings and Sign out at the bottom. A drawer on a phone. -->
+    <aside class="sidebar" id="sidebar" aria-label="Chats">
+      <div class="sidebar-header">
+        <a class="brand" href="/chat/new" id="brandLink" aria-label="Atlas: a new chat">
+          <img src="/icon-32.png" alt="" class="brand-icon" width="24" height="24">
+          <span class="brand-name">Atlas</span>
+        </a>
+        <button type="button" class="topbar-icon-btn mobile-only" id="sidebarCloseBtn" aria-label="Close the menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-top">
+        <a class="nav-new" id="newChatBtn" href="/chat/new">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>New chat</span>
+        </a>
+        <div class="sidebar-search">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search chats" aria-label="Search the chats and their messages" autocomplete="off" enterkeyhint="search">
+        </div>
+      </div>
+      <nav class="channel-list" id="channelList" aria-label="Your chats">
+        <!-- The chats, drawn by js/chat.js -->
+      </nav>
+      <div id="searchResults" class="search-results" hidden></div>
+      <div class="sidebar-footer">
+        <a class="nav-foot" id="officeLink" href="/office/">Office</a>
+        <button type="button" class="nav-foot" id="usageBtn">Usage</button>
+        <button type="button" class="nav-foot" id="settingsBtn">Settings</button>
+        <button type="button" class="nav-foot" id="signOutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="topbar-icon-btn mobile-only" id="menuBtn" aria-label="Open the menu" aria-expanded="false" aria-controls="sidebar">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <!-- The chat's name; its menu (rename, a fresh session, delete) opens from it. -->
+          <button type="button" class="chat-heading" id="chatMenuBtn" aria-haspopup="menu" aria-expanded="false" title="Chat options">
+            <span class="topbar-title" id="topbarTitle">Atlas</span>
+            <span class="topbar-where" id="topbarWhere"></span>
+            <svg class="chat-heading-caret" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <!-- The AI that answers by default, with a dot for its state; opens Settings → AI (js/settings.js). -->
+          <button type="button" class="ai-header-chip" id="aiHeaderChip" title="Your AI" aria-label="Your AI: open Settings → AI" hidden>
+            <span class="channel-dot" data-tone="wait" aria-hidden="true"></span><span class="ai-header-chip-text" id="aiHeaderChipText"></span>
+          </button>
+          <button class="topbar-icon-btn console-toggle-btn" id="consoleToggleBtn" title="Console" aria-label="Toggle console">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+          <a class="topbar-icon-btn" href="/terminal.html" title="Terminal" target="_blank" rel="noopener noreferrer" aria-label="Open terminal in a new tab">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l2 2-2 2M8 10h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <button class="topbar-icon-btn" id="fileManagerBtn" title="Files" aria-label="Open file manager">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3h4l2 2h6v8H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="topbar-icon-btn desktop-only" id="qrCodeBtn" title="QR Code for Mobile" aria-label="Show QR code to open on mobile">
+            <!-- Classic 4-corner viewfinder/scanner bracket — the same glyph
+                 iOS Camera + Wallet use for "scan". Four-fold symmetric so
+                 it visually centers cleanly inside the button. -->
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 5V3a1 1 0 011-1h2M11 2h2a1 1 0 011 1v2M2 11v2a1 1 0 001 1h2M14 11v2a1 1 0 01-1 1h-2"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Tiny center dot so it's not a hollow viewfinder -->
+              <rect x="6.5" y="6.5" width="3" height="3" rx="0.5" fill="currentColor"/>
+            </svg>
+          </button>
+          <!-- A voice call with the AI (js/call.js): "Call <name>", the name from Settings > Identity. -->
+          <button class="topbar-icon-btn" id="callBtn" title="Call Atlas" aria-label="Call Atlas">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown when the default AI can't answer (signed out, out of credit, a key turned down): what to do. -->
+      <div id="aiAttention" class="ai-attention" role="status" hidden></div>
+
+      <!-- A new chat (/chat/new), or a chat with nothing in it yet. -->
+      <div id="welcomeScreen" class="welcome">
+        <div class="welcome-logo" id="welcomeLogo"><img src="/icon-192.png" alt="" width="56" height="56"></div>
+        <h2 id="welcomeTitle">How can I help?</h2>
+        <p class="welcome-sub" id="welcomeSub">Type below, or drop files in.</p>
+        <div class="welcome-hint">
+          Type <code>/</code> for commands. Press <code>?</code> for shortcuts.
+        </div>
+      </div>
+
+      <!-- Chat. role=log + aria-live so assistive tech hears streaming responses. -->
+      <div id="chatArea" class="chat-area" role="log" aria-live="polite" aria-atomic="false" aria-relevant="additions" style="display:none">
+        <!-- Messages rendered here -->
+      </div>
+
+      <div id="inputArea" class="input-area" style="display:none">
+        <!-- A call going on while its window is put away: the clock, what it's doing, Show, Mute, End (js/call.js). -->
+        <div id="callBar" class="call-bar" hidden></div>
+        <div id="attachmentsPreview" class="chat-attachments-preview" style="display:none"></div>
+        <!-- Composer, as on claude.ai: the words on top; under them attach, commands and the microphone on the left,
+             the context used, the model and the effort small on the right, then Send. -->
+        <div class="input-container">
+          <input type="file" id="chatFileInput" multiple style="display:none" aria-label="Attach files">
+
+          <div class="input-row input-row-top">
+            <label for="messageInput" class="sr-only">Message</label>
+            <textarea id="messageInput" placeholder="Message Atlas" rows="1" spellcheck="false" aria-label="Message"></textarea>
+          </div>
+
+          <div class="input-row input-row-bottom">
+            <button class="input-btn input-btn-ghost" id="attachBtn" title="Attach files" aria-label="Attach files">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button class="input-btn input-btn-ghost" id="slashBtn" title="Commands (/)" aria-label="Open the commands">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 3l-5 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <button class="input-btn input-btn-ghost" id="voiceInputBtn" title="Voice message (hold to record, slide left to cancel)" aria-label="Record a voice message">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5a2.5 2.5 0 012.5 2.5v3.5a2.5 2.5 0 01-5 0V4A2.5 2.5 0 018 1.5z" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 7.5a4.5 4.5 0 009 0M8 12v2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </button>
+            <div class="input-spacer"></div>
+            <div class="composer-meta">
+              <span class="context-meter" id="contextMeter" title="Context window used">
+                <span class="context-bar"><span class="context-bar-fill" id="contextBarFill" style="width:0%"></span></span>
+                <span class="context-label" id="contextLabel">0%</span>
+              </span>
+              <!-- The model and the effort of this chat: one button that opens the picker (js/model-picker.js). -->
+              <button type="button" class="model-picker-btn" id="modelPickerBtn" aria-haspopup="menu" aria-expanded="false" title="Model and effort">
+                <span class="ai-dot" id="sessionAi" aria-hidden="true" hidden></span><span class="mp-model" id="sessionModel">Sonnet</span><span class="mp-sep" aria-hidden="true">·</span><span class="mp-effort" id="effortLabel">Medium</span>
+              </button>
+              <span class="sr-only" id="sessionStatus" aria-live="polite"></span>
+            </div>
+            <button class="input-btn input-btn-send" id="sendBtn" title="Send" aria-label="Send message" disabled>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="send-icon-arrow"><path d="M8 13V3.5M3.5 7.5L8 3l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="send-icon-stop"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usage (/usage): the tokens the agent used, by job, chat, model and channel, and how fast (js/usage.js). -->
+      <div id="usagePage" class="usage-page" hidden></div>
+
+      <!-- Settings Page (full-page, replaces chat when open) -->
+      <div id="settingsPage" class="settings-page">
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-tab="identity">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.2"/></svg>
+            Identity
+          </button>
+          <button class="settings-tab" data-tab="workspace">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v10H2z" stroke="currentColor" stroke-width="1.2"/><path d="M5 1v4M11 1v4" stroke="currentColor" stroke-width="1.2"/></svg>
+            Workspace
+          </button>
+          <button class="settings-tab" data-tab="ai">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 8h8M8 4v8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/></svg>
+            AI
+          </button>
+          <button class="settings-tab" data-tab="channels">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4l6 4 6-4M2 4h12v8H2z" stroke="currentColor" stroke-width="1.2"/></svg>
+            Channels
+          </button>
+          <button class="settings-tab" data-tab="automation">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Automation
+          </button>
+          <button class="settings-tab" data-tab="voice">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1a3 3 0 013 3v3a3 3 0 01-6 0V4a3 3 0 013-3z" stroke="currentColor" stroke-width="1.2"/><path d="M3 7a5 5 0 0010 0M8 14v-2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Voice
+          </button>
+          <button class="settings-tab" data-tab="skills">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z" stroke="currentColor" stroke-width="1.2"/></svg>
+            Skills
+          </button>
+          <button class="settings-tab" data-tab="memories">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2h10v12H3z" stroke="currentColor" stroke-width="1.2"/><path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Memories
+          </button>
+          <button class="settings-tab" data-tab="security">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1L3 3v4c0 4 2.5 6.5 5 8 2.5-1.5 5-4 5-8V3z" stroke="currentColor" stroke-width="1.2"/></svg>
+            Security
+          </button>
+          <button class="settings-tab" data-tab="canvas">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Canvas
+          </button>
+          <button class="settings-tab" data-tab="audit">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 2h8a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.2"/><path d="M6 5h4M6 8h4M6 11h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Audit Log
+          </button>
+          <button class="settings-tab" data-tab="health">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 8h3l2-5 3 10 2-5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Token Health
+          </button>
+          <button class="settings-tab" data-tab="appearance">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M8 2a6 6 0 000 12V2z" fill="currentColor"/></svg>
+            Appearance
+          </button>
+        </div>
+
+        <div class="settings-content">
+          <!-- Identity Tab -->
+          <div class="settings-tab-panel active" data-tab="identity">
+            <h2>Identity</h2>
+            <div class="settings-section">
+              <div class="hint mb-2">Bot name is set by Claude Code via IDENTITY.md. Tell it "change your name to X" in chat.</div>
+              <input type="hidden" id="settingsBotName">
+            </div>
+
+            <div class="settings-section">
+              <h3>SOUL.md <span class="settings-label">Personality & Vibe</span></h3>
+              <div class="form-group">
+                <textarea id="settingsSoulMd" rows="12" spellcheck="false" placeholder="# Soul & Personality&#10;&#10;You are Atlas, a helpful AI assistant..." class="textarea-mono"></textarea>
+                <span class="save-status" id="statusSoulMd"></span>
+                <div class="hint">The bot's soul. Injected into every conversation. Edit to change personality, tone, and behavior.</div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>IDENTITY.md <span class="settings-label">Name, Emoji, Creature, Vibe</span></h3>
+              <div class="form-group">
+                <textarea id="settingsIdentityMd" rows="8" spellcheck="false" placeholder="# Identity&#10;&#10;- **Name:** Atlas&#10;- **Emoji:** &#x1F440;&#10;- **Creature:** Tarsier&#10;- **Vibe:** Helpful and sharp" class="textarea-mono"></textarea>
+                <span class="save-status" id="statusIdentityMd"></span>
+                <div class="hint">Agent metadata in key-value format. Parsed as <code>- **Label:** value</code>.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workspace Tab -->
+          <div class="settings-tab-panel" data-tab="workspace">
+            <h2>Workspace Files</h2>
+
+            <div class="settings-section">
+              <h3>AGENTS.md <span class="settings-label">Rules & Conventions</span></h3>
+              <div class="form-group">
+                <textarea id="settingsAgentsMd" rows="10" spellcheck="false" placeholder="# Agent Rules & Conventions&#10;&#10;Define how the agent should behave..." class="textarea-mono"></textarea>
+                <span class="save-status" id="statusAgentsMd"></span>
+                <div class="hint">Rules and workspace conventions. Always injected into system prompt.</div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>USER.md <span class="settings-label">About Your Human</span></h3>
+              <div class="form-group">
+                <textarea id="settingsUserMd" rows="10" spellcheck="false" placeholder="# About the User&#10;&#10;- Prefers concise responses&#10;- Works in software development" class="textarea-mono"></textarea>
+                <span class="save-status" id="statusUserMd"></span>
+                <div class="hint">Info about you. The bot reads this to personalize responses.</div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>TOOLS.md <span class="settings-label">Capabilities & Setup Notes</span></h3>
+              <div class="form-group">
+                <textarea id="settingsToolsMd" rows="10" spellcheck="false" placeholder="# Tools & Capabilities&#10;&#10;Available tools, local setup notes..." class="textarea-mono"></textarea>
+                <span class="save-status" id="statusToolsMd"></span>
+                <div class="hint">Tools the bot knows about. Injected into system prompt.</div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>MEMORY.md <span class="settings-label">Long-Term Memory File</span></h3>
+              <div class="form-group">
+                <textarea id="settingsMemoryMd" rows="10" spellcheck="false" placeholder="# Long-Term Memory&#10;&#10;- [preference] User likes dark mode" class="textarea-mono"></textarea>
+                <span class="save-status" id="statusMemoryMd"></span>
+                <div class="hint">Curated memories file. Use /remember in chat or edit directly. Persists across redeploys.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Tab: which AI answers, and how each one is connected (js/settings.js, steps from
+               js/provider-guides-core.js, data from /api/ai). Each card's controls are drawn into its data-ai-body. -->
+          <div class="settings-tab-panel" data-tab="ai">
+            <h2>AI</h2>
+            <div class="hint mb-3">
+              Choose the AI that answers you. Connect one or more below: follow a card's steps, and its line turns to
+              <em>Ready</em>. Keys are stored encrypted in your Atlas database and never shown again (only their last
+              4 characters).
+            </div>
+            <div id="aiBanners" class="ai-banners" aria-live="polite"></div>
+            <nav class="channel-jump ai-chips" id="aiChips" aria-label="Your AIs"></nav>
+
+            <div class="settings-section" id="aiDefaultSection">
+              <h3>Default AI</h3>
+              <div class="ai-default-now" id="aiDefaultNow" aria-live="polite">Checking…</div>
+              <div class="hint">To change it, click <strong>Use this AI</strong> on a ready card below. Each chat can also pick its own AI from the model menu under the message box.</div>
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="aiKeysOnly">
+                  <span>Only use API keys</span>
+                </label>
+                <div class="hint" id="aiKeysOnlyNote">Turns off the Claude and ChatGPT plan sign-ins, so every message is billed to an API key. Switch it on when other people talk to this Atlas.</div>
+              </div>
+              <div class="form-group">
+                <label for="aiBackupModel">Backup if the default AI can't answer <span class="settings-label">optional</span></label>
+                <select id="aiBackupModel"><option value="">Off</option></select>
+                <div class="hint">When the default AI is out of credit, signed out or down, Atlas tries this one instead. Only ready AIs are listed.</div>
+              </div>
+              <div class="form-group">
+                <label for="aiMonthlyCap">Monthly spending cap, in US dollars <span class="settings-label">optional</span></label>
+                <input type="number" id="aiMonthlyCap" min="1" step="1" inputmode="decimal" placeholder="Off">
+                <div class="hint" id="aiMonthSpend" hidden></div>
+                <div class="hint">Counts what API-key AIs cost this month (plans aren't counted); at the cap Atlas stops using them until next month. Leave it empty for no cap. A spending limit set at the provider (see each card's steps) is the surest cap.</div>
+              </div>
+              <button type="button" class="btn btn-sm" id="aiSaveExtrasBtn">Save backup and cap</button>
+            </div>
+
+            <div class="ai-terms" id="aiTermsNote"></div>
+
+            <div class="settings-section ai-card" id="claudeAiCard" data-ai="claude">
+              <div class="channel-head"><h3>Claude plan</h3><span class="channel-status" id="claudeAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="claude"></div>
+              <div data-ai-guide-slot="claude"></div>
+              <div class="ai-card-body" data-ai-body="claude"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="chatgptAiCard" data-ai="chatgpt" hidden>
+              <div class="channel-head"><h3>ChatGPT plan</h3><span class="channel-status" id="chatgptAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="chatgpt"></div>
+              <div data-ai-guide-slot="chatgpt"></div>
+              <div class="ai-card-body" data-ai-body="chatgpt"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="anthropicAiCard" data-ai="anthropic" hidden>
+              <div class="channel-head"><h3>Anthropic API key</h3><span class="channel-status" id="anthropicAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="anthropic"></div>
+              <div data-ai-guide-slot="anthropic"></div>
+              <div class="ai-card-body" data-ai-body="anthropic"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="openaiAiCard" data-ai="openai" hidden>
+              <div class="channel-head"><h3>OpenAI API key</h3><span class="channel-status" id="openaiAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="openai"></div>
+              <div data-ai-guide-slot="openai"></div>
+              <div class="ai-card-body" data-ai-body="openai"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="openrouterAiCard" data-ai="openrouter" hidden>
+              <div class="channel-head"><h3>OpenRouter</h3><span class="channel-status" id="openrouterAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="openrouter"></div>
+              <div data-ai-guide-slot="openrouter"></div>
+              <div class="ai-card-body" data-ai-body="openrouter"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="deepseekAiCard" data-ai="deepseek" hidden>
+              <div class="channel-head"><h3>DeepSeek</h3><span class="channel-status" id="deepseekAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="deepseek"></div>
+              <div data-ai-guide-slot="deepseek"></div>
+              <div class="ai-card-body" data-ai-body="deepseek"></div>
+            </div>
+
+            <div class="settings-section ai-card" id="localAiCard" data-ai="local" hidden>
+              <div class="channel-head"><h3>Local AI</h3><span class="channel-status" id="localAiStatus"></span></div>
+              <div class="hint mb-2" data-ai-needs="local"></div>
+              <div data-ai-guide-slot="local"></div>
+              <div class="ai-card-body" data-ai-body="local"></div>
+            </div>
+          </div>
+
+          <!-- Channels Tab -->
+          <div class="settings-tab-panel" data-tab="channels">
+            <h2>Channels</h2>
+            <div class="hint mb-3">
+              Talk to Atlas from the apps you already use. Pick one below, follow its steps, paste what it gives you,
+              and save: the line next to its name says when it's connected. Tokens and passwords are stored encrypted
+              in your Atlas database and never shown again.
+            </div>
+            <nav class="channel-jump" id="channelJump" aria-label="Channels"></nav>
+
+            <div class="settings-section channel-section" id="telegramChannelSection" data-channel="telegram">
+              <div class="channel-head"><h3>Telegram</h3><span class="channel-status" id="telegramChannelStatus"></span></div>
+              <div class="hint mb-3">Chat with Atlas in Telegram, one to one or in groups. Voice notes, pictures and files work too.</div>
+              <div data-guide-slot="telegram"></div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsTelegramEnabled">
+                  <span>Enable Telegram</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label>Bot token</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsTelegramToken" placeholder="123456789:AAH… (from @BotFather)" autocomplete="off" data-enables="settingsTelegramEnabled">
+                </form>
+              </div>
+              <button class="btn btn-primary" id="saveTelegramBtn">Save Telegram</button>
+            </div>
+
+            <div class="settings-section channel-section" id="discordChannelSection" data-channel="discord">
+              <div class="channel-head"><h3>Discord</h3><span class="channel-status" id="discordChannelStatus"></span></div>
+              <div class="hint mb-3">Chat with Atlas in your Discord server or in DMs. It can also make channels and webhooks for you.</div>
+              <div data-guide-slot="discord"></div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsDiscordEnabled">
+                  <span>Enable Discord</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label>Bot token</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsDiscordToken" placeholder="From the Developer Portal → your app → Bot → Reset Token" autocomplete="off" data-enables="settingsDiscordEnabled">
+                </form>
+              </div>
+              <div class="form-group" id="discordInviteGroup" hidden>
+                <a class="btn btn-sm btn-secondary" id="discordInviteLink" href="#" target="_blank" rel="noopener noreferrer">Add the bot to a server</a>
+                <div class="hint">Opens Discord: pick your server and click Authorize. The link already asks for the permissions Atlas needs.</div>
+              </div>
+              <button class="btn btn-primary" id="saveDiscordBtn">Save Discord</button>
+            </div>
+
+            <div class="settings-section channel-section" id="slackChannelSection" data-channel="slack">
+              <div class="channel-head"><h3>Slack</h3><span class="channel-status" id="slackChannelStatus"></span></div>
+              <div class="hint mb-3">
+                DM Atlas in Slack, or @mention it in a channel it's in. Every reply goes in a thread, and replies stream
+                live with a card for each tool it runs. It connects out to Slack, so there is no URL to set up.
+              </div>
+              <div data-guide-slot="slack"></div>
+
+              <div class="form-group">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="settingsSlackManifestCopy">Copy app manifest</button>
+                  <a class="btn btn-sm btn-secondary" href="https://api.slack.com/apps?new_app=1" target="_blank" rel="noopener noreferrer">Open api.slack.com/apps</a>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsSlackEnabled">
+                  <span>Enable Slack</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label>1. Bot token</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsSlackToken" placeholder="xoxb-… (Install App → Bot User OAuth Token)" autocomplete="off" data-enables="settingsSlackEnabled">
+                </form>
+              </div>
+
+              <div class="form-group">
+                <label>2. App-level token</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsSlackAppToken" placeholder="xapp-… (Basic Information → App-Level Tokens, scope connections:write)" autocomplete="off" data-enables="settingsSlackEnabled">
+                </form>
+                <div class="hint">Leave a box empty to keep the token already saved.</div>
+              </div>
+
+              <button class="btn btn-primary" id="saveSlackBtn">Save Slack</button>
+            </div>
+
+            <div class="settings-section channel-section" id="whatsappChannelSection" data-channel="whatsapp">
+              <div class="channel-head"><h3>WhatsApp</h3><span class="channel-status" id="whatsappChannelStatus"></span></div>
+              <div class="hint mb-3">
+                Chat with Atlas on WhatsApp through <a href="https://panel.whapi.cloud" target="_blank" rel="noopener noreferrer">WHAPI.Cloud</a>.
+                Direct messages only: group messages are ignored. Voice notes are transcribed; pictures and PDFs are read.
+              </div>
+              <div data-guide-slot="whatsapp"></div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsWhatsappEnabled">
+                  <span>Enable WhatsApp</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label>WHAPI token</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsWhatsappToken" placeholder="panel.whapi.cloud → your channel → API token" autocomplete="off" data-enables="settingsWhatsappEnabled">
+                </form>
+                <div class="hint">One WhatsApp number = one WHAPI channel = one token.</div>
+              </div>
+
+              <div class="form-group">
+                <label>Webhook URL <span class="hint" style="font-weight:normal">(paste this into WHAPI)</span></label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input type="text" id="settingsWhatsappWebhookUrl" readonly placeholder="Save the channel first to make this URL" style="flex:1; min-width:12em;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="settingsWhatsappWebhookCopy">Copy</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="settingsWhatsappWebhookRegenerate" title="Make a new secret (the current URL stops working)">Regenerate</button>
+                </div>
+                <div class="hint">In WHAPI: your channel → Settings → Webhooks → paste this URL, tick the <code>messages</code> event, save.</div>
+              </div>
+
+              <button class="btn btn-primary" id="saveWhatsappBtn">Save WhatsApp</button>
+            </div>
+
+            <div class="settings-section channel-section" id="emailChannelSection" data-channel="email">
+              <div class="channel-head"><h3>Email</h3><span class="channel-status" id="emailChannelStatus"></span></div>
+              <div class="hint mb-3">
+                Email Atlas with <code id="emailMentionHint">@atlas</code> in the message and it answers. Other mail is read and remembered, so later questions can draw on it. Works with any mailbox that offers IMAP and SMTP with an app password.
+              </div>
+              <div data-guide-slot="email"></div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsEmailEnabled">
+                  <span>Enable email channel</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label>Atlas's email address</label>
+                <input type="email" id="settingsEmailAddress" placeholder="atlas@example.com" autocomplete="off">
+                <div class="hint">Whichever mailbox you've created for Atlas. This is what inbound mail is sent to and outbound mail is sent from.</div>
+              </div>
+
+              <div class="form-group">
+                <label>Provider presets</label>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="gmail">Gmail</button>
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="icloud">iCloud</button>
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="zoho">Zoho</button>
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="fastmail">FastMail</button>
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="yahoo">Yahoo</button>
+                  <button type="button" class="btn btn-sm btn-secondary email-preset-btn" data-preset="custom">Custom</button>
+                </div>
+                <div class="hint">Click your provider to fill in the server addresses and see where to make its app password.</div>
+                <div class="hint channel-provider-note" id="emailPresetHint" hidden></div>
+              </div>
+
+              <h4 style="margin-top:18px; margin-bottom:8px;">IMAP (inbound: Atlas reads mail)</h4>
+              <div class="form-row" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label>Host</label>
+                  <input type="text" id="settingsEmailImapHost" placeholder="imap.gmail.com" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Port</label>
+                  <input type="number" id="settingsEmailImapPort" placeholder="993" autocomplete="off">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>User</label>
+                <input type="text" id="settingsEmailImapUser" placeholder="atlas@example.com" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label>App password</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsEmailImapPassword" placeholder="16-character app password (not your login password)" autocomplete="new-password">
+                </form>
+                <div class="hint">An <strong>app password</strong>, not the account's normal password: most providers refuse the normal one. Click your provider above to see where to make one.</div>
+              </div>
+
+              <h4 style="margin-top:18px; margin-bottom:8px;">SMTP (outbound: Atlas replies)</h4>
+              <div class="form-row" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label>Host</label>
+                  <input type="text" id="settingsEmailSmtpHost" placeholder="smtp.gmail.com" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Port</label>
+                  <input type="number" id="settingsEmailSmtpPort" placeholder="465" autocomplete="off">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>User</label>
+                <input type="text" id="settingsEmailSmtpUser" placeholder="atlas@example.com" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label>App password</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsEmailSmtpPassword" placeholder="16-character app password (not your login password)" autocomplete="new-password">
+                </form>
+                <div class="hint">Leave blank to keep the existing password. Only type here to change it.</div>
+              </div>
+
+              <h4 style="margin-top:18px; margin-bottom:8px;">Reply behavior</h4>
+              <div class="form-group">
+                <label>Mention keyword</label>
+                <input type="text" id="settingsEmailMentionKeyword" placeholder="@atlas" autocomplete="off">
+                <div class="hint">Atlas only replies if this keyword appears in the email body (after quote-strip). Swap for <code>@jarvis</code>, <code>@bot</code>, or anything else.</div>
+              </div>
+              <div class="form-group">
+                <label>Reply-all subject marker</label>
+                <input type="text" id="settingsEmailReplyAllMarker" placeholder="[reply-all]" autocomplete="off">
+                <div class="hint">If this appears in the subject, Atlas replies to everyone in To + CC. Otherwise reply-to-sender only.</div>
+              </div>
+              <div class="form-group">
+                <label>Display name (optional)</label>
+                <input type="text" id="settingsEmailFromName" placeholder="Atlas" autocomplete="off">
+                <div class="hint">The name shown on outbound mail, e.g. <code>Atlas &lt;atlas@example.com&gt;</code>.</div>
+              </div>
+
+              <h4 style="margin-top:18px; margin-bottom:8px;">Sender allowlist</h4>
+              <div class="form-group">
+                <label>Only respond to emails from these addresses</label>
+                <textarea id="settingsEmailAllowlist" rows="4" placeholder="one address per line&#10;you@example.com&#10;teammate@example.com" spellcheck="false" class="textarea-mono"></textarea>
+                <div class="hint"><strong>Strongly recommended.</strong> Leave empty to allow all senders (dev mode only: not safe for production mailboxes). Atlas will still drop newsletters and auto-reply loops regardless.</div>
+              </div>
+
+              <button class="btn btn-primary" id="saveEmailChannelBtn">Save Email</button>
+            </div>
+
+            <div class="settings-section">
+              <h3>Allowlist</h3>
+              <div class="hint mb-3">Control who can talk to the bot. Leave empty to allow everyone.</div>
+
+              <div class="form-group">
+                <label>Telegram: Allowed Chat IDs</label>
+                <textarea id="settingsTelegramAllowlist" rows="3" placeholder="One per line. Chat ID (a number).&#10;Message the bot, then look in the Console for a [telegram] line with the chat ID.&#10;Groups: a negative number, e.g. -1001234567890" spellcheck="false" class="textarea-mono"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Discord: Allowed Channels / Users</label>
+                <textarea id="settingsDiscordAllowlist" rows="3" placeholder="One per line. Channel or User ID.&#10;Enable Developer Mode → right-click → Copy ID.&#10;Bot responds in listed channels + DMs from listed users." spellcheck="false" class="textarea-mono"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>WhatsApp — Allowed Phone Numbers</label>
+                <textarea id="settingsWhatsappAllowlist" rows="3" placeholder="One per line. Phone number in international format.&#10;e.g. 447700900000 or +44 770 090 0000&#10;Plus sign, spaces, and dashes are ignored." spellcheck="false" class="textarea-mono"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Slack: Allowed Channels / Users</label>
+                <textarea id="settingsSlackAllowlist" rows="3" placeholder="One per line. Member ID (U…) or channel ID (C…).&#10;Profile → ⋮ → Copy member ID. Channel name → About → Channel ID.&#10;Listed people are answered anywhere, and anyone in listed channels." spellcheck="false" class="textarea-mono"></textarea>
+                <div class="hint">People from another workspace (Slack Connect) are only answered when their own member ID is listed.</div>
+              </div>
+
+              <button class="btn btn-sm btn-primary" id="saveAllowlistBtn">Save Allowlist</button>
+            </div>
+
+            <div class="settings-section">
+              <h3>Bot Behavior</h3>
+              <div class="hint mb-3">Whether allowed users have to @mention the bot for it to respond. Allowlist still controls who can talk to the bot. This only changes whether they need to tag Atlas.</div>
+
+              <div class="form-group">
+                <label>Discord: Mention mode</label>
+                <select id="settingsDiscordMentionMode">
+                  <option value="required">Require @mention (default)</option>
+                  <option value="off">Respond to every message from allowed users (lazy)</option>
+                </select>
+                <div class="hint">DMs and threads always respond regardless of this setting.</div>
+              </div>
+
+              <div class="form-group">
+                <label>Telegram: Mention mode</label>
+                <select id="settingsTelegramMentionMode">
+                  <option value="required">Require @mention or reply-to-bot (default)</option>
+                  <option value="off">Respond to every message from allowed chats (lazy)</option>
+                </select>
+                <div class="hint">Private chats always respond regardless of this setting.</div>
+              </div>
+
+              <div class="form-group">
+                <label>Slack: Mention mode</label>
+                <select id="settingsSlackMentionMode">
+                  <option value="required">Require @mention (default)</option>
+                  <option value="off">Respond to every message in channels it's in (lazy)</option>
+                </select>
+                <div class="hint">DMs, and threads Atlas is already in, always respond regardless of this setting.</div>
+              </div>
+
+              <button class="btn btn-sm btn-primary" id="saveMentionModeBtn">Save Bot Behavior</button>
+            </div>
+          </div>
+
+
+          <!-- Automation Tab -->
+          <div class="settings-tab-panel" data-tab="automation">
+            <h2>Automation</h2>
+
+            <div class="settings-section">
+              <h3>Session Reset</h3>
+              <div class="form-group">
+                <label>Reset Mode</label>
+                <select id="settingsResetMode">
+                  <option value="manual">Manual (/reset command only)</option>
+                  <option value="daily">Daily (at a specific hour)</option>
+                  <option value="idle">Idle (after inactivity timeout)</option>
+                </select>
+                <div class="hint">Controls when conversations automatically rotate to a fresh session.</div>
+              </div>
+              <div class="form-group" id="resetDailyGroup" style="display:none">
+                <label>Reset at hour (0-23)</label>
+                <input type="number" id="settingsResetHour" min="0" max="23" value="0" placeholder="0">
+                <div class="hint">Hour in server timezone (24h format). E.g. 0 = midnight, 9 = 9 AM.</div>
+              </div>
+              <div class="form-group" id="resetIdleGroup" style="display:none">
+                <label>Idle timeout (minutes)</label>
+                <input type="number" id="settingsResetIdle" min="5" max="1440" value="60" placeholder="60">
+                <div class="hint">Reset after this many minutes of no messages.</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="saveResetBtn">Save Session Reset</button>
+            </div>
+
+            <div class="settings-section">
+              <h3>Scheduled tasks</h3>
+              <div class="hint mb-3">Tasks that run on their own at the times you set. Each run of a task that asks the AI is paid for, so a task the AI sets up in a chat waits here, switched off, until you switch it on.</div>
+              <div id="cronJobsList" class="mb-3"></div>
+              <div class="form-group">
+                <label>Schedule (cron expression)</label>
+                <input type="text" id="cronScheduleInput" placeholder="0 9 * * * (= 9 AM daily)" spellcheck="false">
+                <div class="hint">Standard cron: minute hour day month weekday. A task that asks the AI runs at most once every 15 minutes (<code>*/15 * * * *</code>). Use <a href="https://crontab.guru" target="_blank" rel="noopener noreferrer">crontab.guru</a> for help.</div>
+              </div>
+              <div class="form-group">
+                <label>Prompt</label>
+                <input type="text" id="cronPromptInput" placeholder="Give me a morning summary">
+              </div>
+              <button class="btn btn-primary btn-sm" id="addCronBtn">Add task</button>
+            </div>
+
+            <div class="settings-section">
+              <h3>HEARTBEAT.md <span class="settings-label">Periodic Tasks</span></h3>
+              <div class="form-group">
+                <textarea id="settingsHeartbeatMd" rows="10" spellcheck="false" placeholder="# Heartbeat Tasks&#10;&#10;Tasks the bot checks periodically..." class="textarea-mono"></textarea>
+                <span class="save-status" id="statusHeartbeatMd"></span>
+                <div class="hint">Checked every ~30 minutes. Leave empty to skip heartbeat runs (saves tokens).</div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>BOOT.md <span class="settings-label">Startup Checklist</span></h3>
+              <div class="form-group">
+                <textarea id="settingsBootMd" rows="10" spellcheck="false" placeholder="# Boot Checklist&#10;&#10;Runs once on every server restart..." class="textarea-mono"></textarea>
+                <span class="save-status" id="statusBootMd"></span>
+                <div class="hint">Runs once on every server restart. Leave empty to skip.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Tab -->
+          <div class="settings-tab-panel" data-tab="voice">
+            <h2>Voice</h2>
+            <!-- Calls (js/call.js): where the answer goes when you hang up while the AI is still working. -->
+            <div class="settings-section" id="callSettingsSection">
+              <h3>Calls</h3>
+              <div class="form-group">
+                <label for="callHandoffChannel">Send the answer to</label>
+                <select id="callHandoffChannel">
+                  <option value="">Off (it stays in the call's chat)</option>
+                </select>
+                <div class="hint">If you hang up while <span class="call-bot-name">Atlas</span> is still working on something you asked on a call, its answer is sent here. Off leaves it in the call's chat only. A call hears you through the speech-to-text and speaks with the voice set below.</div>
+                <div class="hint" id="callHandoffNone" hidden>No channel is connected yet. Connect one in Settings &gt; Channels to list it here.</div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div id="voiceEngineStatus" class="text-muted text-sm mb-3">
+                Checking voice engine status...
+              </div>
+              <div class="form-group">
+                <label>TTS Engine</label>
+                <select id="settingsVoiceEngine">
+                  <option value="phonon">Phonon (local neural, free): default</option>
+                  <option value="auto">Auto (best available)</option>
+                  <option value="elevenlabs">ElevenLabs (cloud, premium)</option>
+                  <option value="piper">Piper (local, ultra-fast)</option>
+                  <option value="edge-tts">Edge TTS (Microsoft, free)</option>
+                  <option value="stub">Disabled</option>
+                </select>
+                <div class="hint"><strong>Phonon</strong> is the default: Gradium's open 31M model, running on this server's CPU with no API key. Edge TTS (free) speaks while Phonon downloads and whenever it fails. Auto tries: Phonon (once installed) → Piper → ElevenLabs → Edge TTS. Piper needs voice models uploaded below.</div>
+              </div>
+              <div class="form-group" id="phononGroup" style="display:none">
+                <label>Phonon</label>
+                <div class="flex gap-2 items-center flex-wrap mb-2">
+                  <span id="phononInstallStatus" class="text-muted text-sm" role="status" aria-live="polite">Checking…</span>
+                  <button type="button" class="btn btn-sm" id="phononInstallBtn" style="display:none">Install Phonon</button>
+                </div>
+                <progress id="phononInstallProgress" max="100" value="0" style="display:none;width:100%;max-width:400px;accent-color:var(--accent)" aria-label="Phonon download progress"></progress>
+                <div class="hint" id="phononInstallHint">About 70 MB (model and English voices), downloaded once to the data volume. On a computer without Python, Install also downloads Atlas's own copy of Python (about 45 MB), the one speech-to-text uses too.</div>
+                <label for="settingsPhononVoice" class="mt-3">Phonon voice</label>
+                <select id="settingsPhononVoice"></select>
+                <label for="settingsPhononSpeed" class="mt-3">Phonon speed: <span id="phononSpeedValue">1.0</span>×</label>
+                <input type="range" id="settingsPhononSpeed" min="0.85" max="1.25" step="0.05" value="1" style="padding:0;border:0;background:none;height:32px;accent-color:var(--accent)">
+                <div class="hint">1.0 is Phonon's natural pace; it goes no faster than 1.25×. Phonon keeps its own voice and speed, separate from the other engines.</div>
+                <label class="checkbox-label mt-3">
+                  <input type="checkbox" id="settingsPhononBarePeso">
+                  <span>Read “P2,500” as 2,500 pesos</span>
+                </label>
+                <div class="hint">“₱2,500” and “PHP 2,500” are always read as pesos. A bare “P” is off by default because it often means something else.</div>
+              </div>
+              <div class="form-group" id="elevenlabsKeyGroup" style="display:none">
+                <label>ElevenLabs API Key</label>
+                <input type="text" id="settingsElevenlabsKey" placeholder="xi-..." autocomplete="off" class="secret-input">
+                <div class="hint">Get your key from elevenlabs.io/api. Stored securely in the encrypted vault.</div>
+              </div>
+              <div class="form-group" id="defaultVoiceGroup">
+                <label>Default Voice</label>
+                <select id="settingsDefaultVoice">
+                  <option value="">Engine default</option>
+                </select>
+                <div class="hint">The voice the AI speaks with on a call. Upload or download voices below to add more options.</div>
+              </div>
+              <button class="btn btn-sm mb-4" id="saveVoiceBtn">Save Voice Settings</button>
+
+              <div class="mt-3">
+                <strong class="text-sm">Available Voices</strong>
+                <div id="voicesList" class="voice-settings mt-2"></div>
+              </div>
+
+              <div class="mt-4" id="piperUploadSection">
+                <strong class="text-sm">Piper Voice Models</strong>
+                <div class="hint mb-2">Upload .onnx + .onnx.json pairs. Get voices from <a href="https://huggingface.co/rhasspy/piper-voices" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">HuggingFace</a>.</div>
+                <div id="piperVoicesList" class="mb-3"></div>
+                <div class="form-group mb-2">
+                  <label class="form-label">Voice Name</label>
+                  <input type="text" id="piperVoiceName" class="form-input" placeholder="e.g. amy-low" style="max-width:300px">
+                </div>
+                <div class="flex gap-2 items-center flex-wrap mb-2">
+                  <label class="btn btn-sm btn-ghost" style="cursor:pointer">
+                    Choose .onnx <input type="file" id="piperOnnxFile" style="display:none">
+                  </label>
+                  <span id="piperOnnxLabel" class="text-muted text-xs">No file selected</span>
+                </div>
+                <div class="flex gap-2 items-center flex-wrap mb-2">
+                  <label class="btn btn-sm btn-ghost" style="cursor:pointer">
+                    Choose .onnx.json <input type="file" id="piperJsonFile" style="display:none">
+                  </label>
+                  <span id="piperJsonLabel" class="text-muted text-xs">No file selected</span>
+                </div>
+                <button class="btn btn-sm" id="piperUploadBtn">Upload Voice</button>
+              </div>
+            </div>
+            <div class="settings-section" id="sttSection">
+              <h3>Speech-to-text</h3>
+              <div class="hint mb-3">Turns what people say into text: voice messages from your channels, and talking to Atlas.</div>
+              <div class="form-group">
+                <label for="settingsSTTProvider">Where speech becomes text</label>
+                <select id="settingsSTTProvider">
+                  <option value="local">On this server, with faster-whisper (free, private, no key)</option>
+                  <option value="whisper-api">OpenAI Whisper API (paid, about $0.006 a minute)</option>
+                </select>
+                <div class="hint">On this server is free, and the recordings never leave it. The OpenAI Whisper API needs an OpenAI key; when it fails, this server's faster-whisper takes over.</div>
+              </div>
+              <div class="form-group" id="openaiKeyGroup">
+                <label for="settingsOpenaiKey">OpenAI API Key</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" id="settingsOpenaiKey" class="form-input" placeholder="sk-..." style="max-width:400px" autocomplete="off">
+                </form>
+                <div class="hint" id="openaiKeyStatus" hidden></div>
+                <div class="hint">Needed for the OpenAI Whisper API. Get one at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">platform.openai.com</a>.</div>
+              </div>
+              <div class="form-group" id="sttLocalGroup">
+                <label>faster-whisper on this server</label>
+                <div class="stt-runtime">
+                  <span id="sttRuntimeStatus" class="text-sm" role="status" aria-live="polite">Checking…</span>
+                  <button type="button" class="btn btn-sm" id="sttInstallBtn" hidden>Install faster-whisper</button>
+                </div>
+                <progress id="sttInstallProgress" class="stt-progress" max="100" value="0" hidden aria-label="faster-whisper install progress"></progress>
+                <div class="hint" id="sttInstallHint" hidden></div>
+                <label class="mt-3" id="sttModelsLabel">Speech model</label>
+                <div class="hint">Pick the one to use. Bigger ones understand more, and take longer on this server's processor. The ones ending in .en understand English only; the others understand many languages and find the language by themselves.</div>
+                <div id="sttModelList" class="stt-model-list" role="radiogroup" aria-labelledby="sttModelsLabel"></div>
+                <div class="hint" id="sttModelsWhere"></div>
+              </div>
+              <button class="btn btn-sm mt-2" id="saveSTTBtn">Save speech-to-text</button>
+            </div>
+          </div>
+
+          <!-- Skills Tab -->
+          <div class="settings-tab-panel" data-tab="skills">
+            <h2>Skills</h2>
+            <div class="settings-section">
+              <div class="hint mb-3">On-demand knowledge packs that give the AI specialized instructions for specific tasks.</div>
+              <div id="skillsList" class="mb-3"></div>
+              <div class="flex gap-2 items-center mb-2">
+                <button class="btn btn-sm btn-primary" id="createSkillBtn">Create Skill</button>
+              </div>
+              <!-- Create/Edit skill dialog (hidden by default) -->
+              <div id="skillDialog" class="skill-dialog" style="display:none">
+                <div class="form-group">
+                  <label>Skill Name</label>
+                  <input type="text" id="skillNameInput" placeholder="my-skill (lowercase, hyphens)" spellcheck="false">
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <input type="text" id="skillDescInput" placeholder="Brief one-line description">
+                </div>
+                <div class="form-group">
+                  <label>Instructions (Markdown)</label>
+                  <textarea id="skillContentInput" rows="12" spellcheck="false" placeholder="Full instructions the AI follows when this skill is activated..." class="textarea-mono"></textarea>
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-sm btn-primary" id="skillSaveBtn">Save Skill</button>
+                  <button class="btn btn-sm" id="skillCancelBtn">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Memories Tab -->
+          <div class="settings-tab-panel" data-tab="memories">
+            <h2>Memories</h2>
+            <div class="settings-section">
+              <div class="hint mb-3">Learned preferences and facts injected into every conversation.</div>
+              <div id="memoriesList" class="memories-list"></div>
+              <div class="flex gap-2 items-center">
+                <input type="text" id="memoryInput" placeholder="Add a memory..." class="flex-1">
+                <button class="btn btn-sm btn-primary" id="addMemoryBtn">Add</button>
+              </div>
+            </div>
+
+            <div class="settings-section mt-6">
+              <h3>API Token</h3>
+              <div class="form-group">
+                <label>Your API Token</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input type="text" id="settingsApiToken" readonly spellcheck="false" class="textarea-mono" style="flex:1; font-family: monospace;">
+                  <button type="button" class="btn btn-sm btn-secondary" id="settingsApiTokenReveal">Reveal</button>
+                  <button type="button" class="btn btn-sm btn-secondary" id="settingsApiTokenCopy">Copy</button>
+                </div>
+                <div class="hint">Used for WebSocket and REST API authentication. Hidden by default: click Reveal to see the full token, or Copy to put it on the clipboard without revealing.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Tab -->
+          <div class="settings-tab-panel" data-tab="security">
+            <h2>Security</h2>
+            <div class="settings-section">
+              <h3>Security Audit</h3>
+              <button class="btn btn-sm" id="runAuditBtn">Run Security Audit</button>
+              <div id="auditResults" class="mt-3"></div>
+            </div>
+            <div class="settings-section">
+              <h3>Tool Permissions</h3>
+              <div class="hint mb-3" id="toolPermissionsNote">
+                Choose what Atlas's own tools may do, on every AI: <strong>Allow</strong>, <strong>Warn</strong> (it runs,
+                and every use goes in the Console and the Audit Log) or <strong>Deny</strong>. The tools built into the AI itself (running commands,
+                reading and writing files) can't be limited here: every AI has them, so only let people you trust talk
+                to this Atlas.
+              </div>
+              <div id="toolPermissionsList" class="tool-perms"></div>
+            </div>
+            <div class="settings-section">
+              <h3>Privacy</h3>
+              <div class="hint mb-3">Redact API keys, tokens, and connection strings from tool calls and tool output before they appear in the chat or get saved.</div>
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="settingsRedactSecrets" checked>
+                  <span>Redact secrets in tool calls (recommended)</span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h3>Captcha Solver</h3>
+              <div class="hint mb-3">Auto-solve reCAPTCHA, hCaptcha, and Cloudflare Turnstile when browsing. Requires a <a href="https://2captcha.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">2Captcha</a> or <a href="https://capsolver.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Capsolver</a> API key (~$2/1000 solves).</div>
+              <div class="form-group mb-3">
+                <label class="form-label">Service</label>
+                <select class="form-input" id="captchaService" style="max-width:200px">
+                  <option value="2captcha">2Captcha</option>
+                  <option value="capsolver">Capsolver</option>
+                </select>
+              </div>
+              <div class="form-group mb-3">
+                <label class="form-label">API Key</label>
+                <form style="display:contents" autocomplete="off" data-no-submit>
+                  <input type="password" class="form-input" id="captchaApiKey" placeholder="Your API key" style="max-width:400px" autocomplete="off">
+                </form>
+                <div class="hint" id="captchaKeyStatus" hidden></div>
+              </div>
+              <button class="btn btn-sm" id="saveCaptchaBtn">Save</button>
+              <button class="btn btn-sm btn-ghost" id="removeCaptchaKeyBtn" hidden>Remove key</button>
+            </div>
+          </div>
+
+          <!-- Canvas Tab -->
+          <div class="settings-tab-panel" data-tab="canvas">
+            <h2>Canvas</h2>
+            <div class="settings-section">
+              <div class="hint mb-3">AI-generated interactive UIs. Ask the AI to create a canvas for dashboards, visualizations, or mini-apps.</div>
+              <div id="canvasGallery"></div>
+              <div id="canvasEmpty" class="text-muted text-sm">No canvas projects yet. Ask the AI to create one!</div>
+            </div>
+          </div>
+
+          <!-- Audit Log Tab -->
+          <div class="settings-tab-panel" data-tab="audit">
+            <h2>Audit Log</h2>
+            <div class="settings-section">
+              <div class="hint mb-3">All tool executions, logins, and settings changes are logged here.</div>
+              <div id="auditLogEntries" class="audit-log-list"></div>
+              <button class="btn btn-ghost btn-sm" id="auditLoadMore" style="display:none">Load more</button>
+            </div>
+          </div>
+
+          <!-- Appearance Tab -->
+          <!-- Token Health Tab -->
+          <div class="settings-tab-panel" data-tab="health">
+            <h2>Token Health</h2>
+            <div class="settings-section">
+              <div class="hint mb-3">Per-conversation context-window fill plus, for chats on Claude Code, the session transcript size — the real bloat signal. Sessions past the cap start <strong>fresh</strong> on their next turn instead of resuming the bloat, which is what prevents context-bloat hangs. Sorted biggest transcript first.</div>
+              <button class="btn btn-sm mb-3" id="refreshContextHealthBtn">Refresh</button>
+              <div id="contextHealthContent" class="text-muted text-sm">Loading…</div>
+            </div>
+          </div>
+
+          <div class="settings-tab-panel" data-tab="appearance">
+            <h2>Appearance</h2>
+            <div class="settings-section">
+              <h3>Theme</h3>
+              <div class="hint mb-3">Pick a palette. Saved to this device and applied instantly. No reload needed.</div>
+              <div class="form-group">
+                <label>Theme</label>
+                <select id="settingsTheme">
+                  <option value="atlas">Atlas (default)</option>
+                  <option value="warm-charcoal">Warm Charcoal</option>
+                  <option value="noir">Noir: pure OLED black</option>
+                  <option value="solarized-light">Solarized Light</option>
+                  <option value="jarvis-blue">JARVIS Blue</option>
+                </select>
+              </div>
+              <div class="theme-preview-grid" id="themePreviewGrid"></div>
+            </div>
+
+            <div class="settings-section" id="brandIconSection">
+              <h3>Atlas's icon</h3>
+              <div class="hint mb-3">The picture on the browser tab, the installed app and in chat. Upload a PNG, JPG, WebP or SVG (10 MB at most), then pick the square to keep.</div>
+              <div class="brand-icon-row">
+                <img class="brand-icon-current" id="brandIconCurrent" src="/icon-192.png" alt="Atlas's icon now" width="72" height="72">
+                <div class="brand-icon-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="brandIconUploadBtn">Upload a new icon</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="brandIconResetBtn" disabled>Reset to default</button>
+                  <input type="file" id="brandIconFile" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" hidden>
+                  <div class="brand-icon-status" id="brandIconStatus" role="status" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="hint mt-2" id="brandIconNote">A phone's installed home-screen app may keep the old icon until you remove it and add it again. Installed desktop apps pick up the new icon on their own schedule.</div>
+            </div>
+
+            <div class="settings-section">
+              <h3>Push Notifications</h3>
+              <div class="hint mb-3">Let Atlas wake this device when cron jobs, webhooks, or channel messages fire while the app is in the background. Per-device: enable on every device you want pings on.</div>
+              <div class="form-group">
+                <button class="btn btn-primary btn-sm" id="enablePushBtn">Enable on this device</button>
+                <button class="btn btn-ghost btn-sm" id="disablePushBtn" style="display:none">Disable on this device</button>
+                <button class="btn btn-ghost btn-sm" id="testPushBtn" style="display:none">Send test</button>
+                <div class="hint mt-2" id="pushStatus">Checking status…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Server Console Panel -->
+  <div id="consolePanel" class="console-panel">
+    <div class="console-toolbar">
+      <div class="console-toolbar-left">
+        <span class="console-title">CONSOLE</span>
+        <span class="console-status" id="consoleStatus">disconnected</span>
+      </div>
+      <div class="console-toolbar-right">
+        <button class="console-btn active" id="consoleAutoScrollBtn" title="Auto-scroll">Auto</button>
+        <button class="console-btn" id="consoleClearBtn" title="Clear">Clear</button>
+        <button class="console-btn" id="consoleMaxBtn" title="Maximize">Max</button>
+        <button class="console-btn" id="consoleCloseBtn" title="Close" aria-label="Close console">X</button>
+      </div>
+    </div>
+    <div class="console-output" id="consoleOutput"></div>
+    <div class="console-input-area">
+      <span class="console-prompt">atlas&gt;</span>
+      <input type="text" class="console-input" id="consoleInput" placeholder="Type a command or 'help'..." autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+
+  <!-- File Manager Panel -->
+  <div id="fileManagerPanel" class="file-manager-panel" style="display:none">
+    <div class="fm-header">
+      <div class="fm-breadcrumb" id="fmBreadcrumb">workspace</div>
+      <div class="flex gap-1">
+        <button class="topbar-icon-btn" id="fmNewFile" title="New File" aria-label="New file">+</button>
+        <button class="topbar-icon-btn" id="fmClose" title="Close" aria-label="Close file manager">&#10005;</button>
+      </div>
+    </div>
+    <div class="fm-body">
+      <div class="fm-sidebar" id="fmFileList"></div>
+      <div class="fm-editor" id="fmEditor" style="display:none">
+        <div class="fm-editor-header">
+          <span id="fmEditorFilename"></span>
+          <div class="flex gap-1">
+            <button class="btn btn-sm btn-primary" id="fmSaveBtn">Save</button>
+            <button class="btn btn-sm" id="fmCloseEditor">Close</button>
+          </div>
+        </div>
+        <textarea id="fmEditorContent" class="fm-textarea" spellcheck="false"></textarea>
+      </div>
+      <div class="fm-preview" id="fmPreview" style="display:none">
+        <div class="fm-editor-header">
+          <span id="fmPreviewFilename"></span>
+          <button class="btn btn-sm" id="fmClosePreview">Close</button>
+        </div>
+        <div id="fmPreviewContent" class="fm-preview-content"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Container -->
+  <!-- A file opened from the chat (js/chat-files.js), in the viewer (js/file-viewer.js). Esc, the X or a click outside closes it. -->
+  <div class="of-viewer is-dash" id="viewer" role="dialog" aria-modal="true" aria-label="Attachment" hidden>
+    <div class="of-viewer-bar">
+      <div class="of-viewer-name"><strong id="viewerName"></strong><span class="of-muted" id="viewerInfo"></span></div>
+      <div class="of-viewer-tools">
+        <button type="button" class="of-btn" id="viewerPrev" aria-label="Previous attachment"><i class="ph ph-caret-left" aria-hidden="true"></i><span>Previous</span></button>
+        <button type="button" class="of-btn" id="viewerNext" aria-label="Next attachment"><span>Next</span><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+        <a class="of-btn" id="viewerSave"><i class="ph ph-download-simple" aria-hidden="true"></i><span>Download</span></a>
+      </div>
+      <button type="button" class="of-icon-btn" id="viewerClose" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="of-viewer-body" id="viewerBody"></div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/js/dialogs.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/chat-core.js"></script>   <!-- the chat's rules with no page: groups, steps, addresses, Markdown -->
+  <script src="/js/model-picker-core.js"></script>   <!-- the model picker's rules with no page -->
+  <script src="/js/model-picker.js"></script>   <!-- the composer's model and effort menu, as Claude Code's -->
+  <script src="/js/usage-core.js"></script>  <!-- token counts and speeds as people read them -->
+  <script src="/js/chat.js"></script>
+  <script src="/js/live.js"></script>
+  <script type="module" src="/js/chat-files.js"></script>   <!-- the chat's files: cards, and the viewer (window.ChatFiles) -->
+  <script src="/js/usage.js"></script>       <!-- the Usage page (/usage) -->
+  <script src="/js/voice.js"></script>       <!-- the composer's microphone: dictation -->
+  <script src="/js/call.js"></script>        <!-- a voice call with the AI (Call <name>) -->
+  <script src="/js/console.js"></script>
+  <script src="/js/channel-guides-core.js"></script>   <!-- how to connect each chat platform (Settings and the setup wizard) -->
+  <script src="/js/provider-guides-core.js"></script>   <!-- how to set up each AI (Settings → AI and the setup wizard) -->
+  <script src="/js/cron-core.js"></script>   <!-- the Scheduled tasks list with no page (Settings → Automation) -->
+  <script src="/js/settings.js"></script>
+  <script src="/js/brand-icon.js"></script>
+  <script src="/js/setup.js"></script>
+  <script src="/js/files.js"></script>
+  <script src="/js/app.js"></script>
+  <!-- Custom <select> replacement runs last so settings.js has already
+       wired its event listeners on the native selects before we wrap them. -->
+  <script src="/js/custom-select.js"></script>
+  <script src="/js/sw-register.js"></script>
+</body>
+</html>

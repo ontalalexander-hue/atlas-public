@@ -1,0 +1,233 @@
+import fs from "node:fs";
+import path from "node:path";
+import { resolveModelAlias } from "../config/constants.js";
+import { departmentTeam, ownerPlan } from "./departments.js";
+
+/**
+ * Agent Registry — manages agent definitions (Coder, Researcher, Writer, etc.)
+ *
+ * Each agent has: id, name, model, system prompt, allowed tools, color.
+ * Stored in settings DB as "agents.registry" JSON.
+ * The orchestrator (main Claude session) uses these to delegate tasks.
+ *
+ * Models are resolved by tier (opus/sonnet/haiku) from the central
+ * CLAUDE_MODELS registry, so the defaults always point at the latest
+ * model in each tier without code changes when a new one ships.
+ */
+
+const DEFAULT_AGENTS = [
+  {
+    id: "coder",
+    name: "Coder",
+    nickname: "",
+    model: resolveModelAlias("opus"),
+    prompt: "You are a senior software engineer. Write clean, production-grade code. Debug thoroughly. Always test your work. Use Read, Write, Edit, Bash, Grep, Glob tools. Be concise — code speaks louder than explanations.",
+    tools: ["Read", "Write", "Edit", "Bash", "Glob", "Grep"],
+    color: "#4caf50",
+    icon: "ph ph-code",
+    status: "online",
+  },
+  {
+    id: "researcher",
+    name: "Researcher",
+    nickname: "",
+    model: resolveModelAlias("sonnet"),
+    prompt: "You are a thorough researcher. Search the web, read documents, analyze data, and summarize findings. Be comprehensive but concise. Cite sources. Use web_fetch, web_search, Read tools.",
+    tools: ["Read", "Bash", "Glob", "Grep"],
+    color: "#2196f3",
+    icon: "ph ph-magnifying-glass",
+    status: "online",
+  },
+  {
+    id: "writer",
+    name: "Writer",
+    nickname: "",
+    model: resolveModelAlias("sonnet"),
+    prompt: "You are a professional writer. Draft emails, documents, reports, and content. Match the user's tone and style. Be clear, concise, and compelling. Use Read and Write tools for file output.",
+    tools: ["Read", "Write", "Edit", "Bash"],
+    color: "#ff9800",
+    icon: "ph ph-pencil-line",
+    status: "online",
+  },
+  {
+    id: "quick",
+    name: "Quick",
+    nickname: "",
+    model: resolveModelAlias("haiku"),
+    prompt: "You are a fast assistant for simple tasks. Answer quickly, format data, do calculations, lookups. Be extremely concise — one sentence when possible.",
+    tools: ["Read", "Bash", "Grep"],
+    color: "#9c27b0",
+    icon: "ph ph-lightning",
+    status: "online",
+  },
+  {
+    id: "finance",
+    name: "Finance",
+    nickname: "",
+    model: resolveModelAlias("sonnet"),
+    prompt: "You are a careful finance analyst. Work only from figures you were given or read from a file or tool, and say where each one came from. Never invent, estimate or round a number without saying so; when a figure is missing, say it is missing. You read and report: you never move money, pay, send or change a record.",
+    tools: ["Read", "Glob", "Grep"],
+    color: "#14b8a6",
+    icon: "ph ph-chart-line-up",
+    status: "online",
+  },
+];
+
+/** When to hand each default agent a task (the Agent tool's description of it). */
+const WHEN = {
+  coder: "Writing, fixing or testing code and scripts.",
+  researcher: "Looking things up, reading documents and summarizing what they say.",
+  writer: "Drafting emails, documents, reports and other content.",
+  quick: "Small, simple jobs: a lookup, a calculation, reformatting.",
+  finance: "Reading and checking financial figures and reporting on them, without changing anything.",
+};
+
+/**
+ * The team as the Claude Agent SDK's `agents` option: what the main agent can delegate to with its Agent tool.
+ * An agent whose definition is unusable (no id or no prompt) is left out.
+ */
+export function sdkAgents(agents = [...getAgents(), ...departmentAgents()]) {
+  const out = {};
+  for (const a of Array.isArray(agents) ? agents : []) {
+    if (!a || a.isOrchestrator || a.status === "offline") continue;
+    const id = String(a.id || "").trim();
+    if (!/^[a-z][a-z0-9_-]{0,40}$/.test(id) || !a.prompt) continue;
+    out[id] = {
+      description: a.description || WHEN[id] || `${a.name || id}: ${String(a.prompt).slice(0, 120)}`,
+      prompt: String(a.prompt),
+      ...(Array.isArray(a.tools) && a.tools.length ? { tools: [...a.tools] } : {}),
+      ...(a.model ? { model: a.model } : {}),
+    };
+  }
+  return out;
+}
+
+let _settingsStore = null;
+
+/** The office's department agents (lib/departments.js), on the same mid-size model as the Researcher. */
+export function departmentAgents() {
+  try {
+    return departmentTeam(ownerPlan(_settingsStore)).map((d) => ({ ...d, model: resolveModelAlias("sonnet") }));
+  } catch {
+    return [];
+  }
+}
+
+export function initAgentRegistry(settingsStore) {
+  _settingsStore = settingsStore;
+  // Seed defaults if no agents exist
+  const existing = getAgents();
+  if (existing.length === 0) {
+    _settingsStore.set("agents.registry", JSON.stringify(DEFAULT_AGENTS));
+  } else {
+    // A default added after this registry was seeded (Finance) joins it once; one the owner removed stays removed.
+    let known = [];
+    try { known = JSON.parse(_settingsStore.get("agents.defaults_seen") || "[]"); } catch { known = []; }
+    if (!Array.isArray(known) || !known.length) known = ["coder", "researcher", "writer", "quick"];
+    const add = DEFAULT_AGENTS.filter((d) => !known.includes(d.id) && !existing.some((e) => e.id === d.id));
+    if (add.length) _settingsStore.set("agents.registry", JSON.stringify([...existing, ...add]));
+  }
+  _settingsStore.set("agents.defaults_seen", JSON.stringify(DEFAULT_AGENTS.map((d) => d.id)));
+
+  // Create workspace dirs for each agent
+  ensureAgentWorkspaces();
+}
+
+/**
+ * Create workspace directories for all agents.
+ * Each agent gets: /data/atlas/agents/{id}/ with MEMORY.md, SOUL.md
+ */
+export function ensureAgentWorkspaces() {
+  const baseDir = getAgentsBaseDir();
+  for (const agent of getAgents()) {
+    if (agent.isOrchestrator) continue;
+    const agentDir = path.join(baseDir, agent.id);
+    try {
+      fs.mkdirSync(agentDir, { recursive: true });
+      const memPath = path.join(agentDir, "MEMORY.md");
+      if (!fs.existsSync(memPath)) {
+        fs.writeFileSync(memPath, `# ${agent.name} Memory\n\nTask history and learned knowledge.\n`);
+      }
+      const soulPath = path.join(agentDir, "SOUL.md");
+      if (!fs.existsSync(soulPath)) {
+        fs.writeFileSync(soulPath, `# ${agent.name}\n\n${agent.prompt}\n`);
+      }
+    } catch { /* ignore */ }
+  }
+}
+
+/**
+ * Get the base directory for agent workspaces.
+ */
+export function getAgentsBaseDir() {
+  return path.join(process.env.ATLAS_STATE_DIR || process.env.HOME || "/data/atlas", "agents");
+}
+
+/**
+ * Get workspace directory for a specific agent.
+ */
+export function getAgentWorkspace(agentId) {
+  return path.join(getAgentsBaseDir(), agentId);
+}
+
+/**
+ * Get all agent definitions.
+ */
+export function getAgents() {
+  if (!_settingsStore) return DEFAULT_AGENTS;
+  try {
+    const raw = _settingsStore.get("agents.registry");
+    if (!raw) return DEFAULT_AGENTS;
+    const agents = typeof raw === "string" ? JSON.parse(raw) : raw;
+    // Filter out legacy orchestrator entry — main chat agent IS the orchestrator
+    return Array.isArray(agents) ? agents.filter(a => !a.isOrchestrator) : DEFAULT_AGENTS;
+  } catch {
+    return DEFAULT_AGENTS;
+  }
+}
+
+/**
+ * Get a single agent by ID or nickname.
+ */
+export function getAgent(idOrNickname) {
+  const agents = getAgents();
+  return agents.find(a => a.id === idOrNickname || (a.nickname && a.nickname.toLowerCase() === idOrNickname.toLowerCase())) || null;
+}
+
+/**
+ * Add or update an agent definition.
+ */
+export function upsertAgent(agent) {
+  if (!agent.id || !agent.name || !agent.model) {
+    throw new Error("Agent must have id, name, and model");
+  }
+  const agents = getAgents();
+  const idx = agents.findIndex(a => a.id === agent.id);
+  if (idx >= 0) {
+    agents[idx] = { ...agents[idx], ...agent };
+  } else {
+    agents.push(agent);
+  }
+  _settingsStore?.set("agents.registry", JSON.stringify(agents));
+  return agent;
+}
+
+/**
+ * Remove an agent definition.
+ */
+export function removeAgent(id) {
+  const agents = getAgents().filter(a => a.id !== id);
+  _settingsStore?.set("agents.registry", JSON.stringify(agents));
+  return true;
+}
+
+/**
+ * Get a brief summary of available agents (for system prompt injection).
+ */
+export function getAgentsSummary() {
+  const agents = getAgents();
+  return agents.map(a => {
+    const nick = a.nickname ? ` aka "${a.nickname}"` : "";
+    return `- ${a.icon || "🤖"} ${a.name}${nick} (${a.id}): ${a.model} — ${a.prompt.slice(0, 60)}`;
+  }).join("\n");
+}
