@@ -39,7 +39,7 @@ Railway starts building straight away. **The first try will fail, and that's nor
 
 Atlas keeps its memory, chats and settings in storage that stays when the server restarts.
 
-1. In your Railway project, right-click the **atlas-public** box and choose **Attach volume**. Or press **Ctrl+K** (on a Mac, **Cmd+K**), type `volume` and choose **Add Volume**.
+1. In your Railway project, right-click the **atlas-public** box, or an empty spot on the canvas, and choose **Attach volume** (it may say **Add Volume**). Or press **Ctrl+K** (on a Mac, **Cmd+K**), type `volume` and choose **Add Volume**. If Railway asks which service it's for, pick **atlas-public**.
 2. Set the **mount path** to exactly: `/data`
 3. Save.
 
