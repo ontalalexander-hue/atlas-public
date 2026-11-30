@@ -68,9 +68,11 @@ Atlas wraps the vendors' own agents — not a fork, not a rewrite. Claude models
 
 **New to this? Follow the [step-by-step setup guide](docs/SETUP-GUIDE.md):** plain steps for setting up your own Atlas, and its 3D office, in about 30 minutes.
 
-1. In Railway, create a new project from this GitHub repository and add a volume mounted at `/data`
-2. **Change the `SETUP_PASSWORD`** — this is your 4-digit PIN to access the web UI. Everything else is pre-configured.
-3. Deploy — open the URL, log in with your PIN
+1. Fork this repository, then in Railway create a new project from **your fork** and add a volume mounted at `/data` (the first build fails until the volume is there; that's expected)
+2. In the service's **Variables**, set two things:
+   - **`SETUP_PASSWORD`**: the password for the web UI. Atlas is on the internet, so make it long and hard to guess (on a phone, the PIN pad has a link for passwords that aren't 4 digits).
+   - **`ENCRYPTION_KEY`**: 64 random hex characters (`openssl rand -hex 32`; the [setup guide](docs/SETUP-GUIDE.md#step-4-set-your-password-and-your-secret-key) has a Windows command too). Keep it safe and never change it once Atlas is running.
+3. Generate a domain (**Settings → Networking**), deploy, open the URL and log in with your password
 4. The setup wizard asks you to **Choose your AI**: **My Claude plan**, **My ChatGPT plan**, or **My own API key**. Follow the steps it shows (they are also in [docs/providers.md](docs/providers.md)):
    - **A plan:** sign in once. For Claude, open **Atlas's Terminal** (a terminal on the server, not your own computer), type `claude auth login` and open the link it prints. For ChatGPT, click **Sign in with ChatGPT** and type the one-time code it shows at the link.
    - **An API key:** paste it in, click **Test**, then **Use this AI**.
@@ -410,7 +412,7 @@ Self-hosted IMAP/SMTP works too — pick `Custom` and fill in your host/port.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `SETUP_PASSWORD` | Yes | — | 4-digit PIN for the web UI. **Required in production** — the server refuses to boot without it, because nobody could log in and the web terminal would be exposed. |
+| `SETUP_PASSWORD` | Yes | — | The password for the web UI: make it long and hard to guess (a 4-digit PIN also works, and phones show a PIN pad for it, but it is easy to guess). **Required in production** — the server refuses to boot without it, because nobody could log in and the web terminal would be exposed. |
 | `ENCRYPTION_KEY` | Yes | made on the volume | AES-256 key for everything Atlas stores encrypted: keys saved in Settings > AI, channel tokens, the vault. Make one with `openssl rand -hex 32` and set it before you save any key in Settings; keep the same one for good. Without it, one is made and kept on the volume next to the data it protects. |
 | `NODE_ENV` | Yes | — | Set to `production` |
 | `ATLAS_STATE_DIR` | No | `/data/atlas` with a volume at `/data`, else `~/.atlas` | The folder Atlas keeps everything in: each AI's sign-in, and its database (with the keys saved in Settings > AI) and workspace unless `ATLAS_DATA_DIR` or `ATLAS_WORKSPACE_DIR` name other folders. With a volume, keep it inside `/data`, or it is lost on the next redeploy. Changing it later moves nothing: each sign-in, database and workspace stays in the folder it was made in, so set it back to find them again. The one exception is the upgrade from a version before multi-provider support, which kept the Claude plan sign-in in `/data/atlas` whatever this said: if this names another folder in `/data`, the first boot moves that Claude plan sign-in and its chat history into it, one way, and nothing else. If that folder is already signed in, the old sign-in is renamed `.credentials.json.superseded` instead and is not used. |
@@ -470,12 +472,12 @@ docker run -d \
   -p 3000:3000 \
   -v atlas-data:/data \
   -e NODE_ENV=production \
-  -e SETUP_PASSWORD=your-4-digit-pin \
+  -e SETUP_PASSWORD='a-long-password' \
   -e ENCRYPTION_KEY \
   atlas
 ```
 
-Atlas listens on port 3000 (`PORT`). Open http://localhost:3000, log in with your PIN, and the setup wizard asks you to [choose your AI](#choose-your-ai). A plan signs in from the wizard (the Claude plan through Atlas's Terminal), and a key is pasted into Settings > AI.
+Atlas listens on port 3000 (`PORT`). Open http://localhost:3000, log in with your password, and the setup wizard asks you to [choose your AI](#choose-your-ai). A plan signs in from the wizard (the Claude plan through Atlas's Terminal), and a key is pasted into Settings > AI.
 
 Everything Atlas keeps (its database with the keys saved in Settings > AI, each AI's sign-in, and the workspace) is in the `atlas-data` volume, in `/data/atlas` inside the container, so a rebuild or a new container still has it.
 
