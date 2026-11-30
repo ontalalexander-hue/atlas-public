@@ -29,23 +29,23 @@ You now have your own copy at `github.com/YOUR-NAME/atlas-public`. Your Atlas wi
 
 ## Step 2: Create the server on Railway
 
-1. Go to [railway.com/new](https://railway.com/new) and choose **Deploy from GitHub repo**.
-2. If Railway asks, let it see your GitHub repositories. Allowing only `atlas-public` is fine.
+1. Go to [railway.com/new](https://railway.com/new) and click **GitHub Repository**. Click it rather than typing in the box at the top: pressing Enter there sends what you typed to Railway's AI assistant instead.
+2. If Railway asks to install its GitHub app, choose **Only select repositories** and pick **atlas-public**. Railway only needs that one.
 3. Pick **YOUR-NAME/atlas-public**, the copy you just made, not the original.
 
-Railway starts building straight away. **The first try will fail, and that's normal:** Atlas needs storage before it can start. That's the next step.
+Railway builds Atlas, which takes a few minutes. **Atlas can't start yet, and that's normal:** it needs storage and a password first. Until then the box may say **Crashed**, or keep restarting. The next two steps fix that.
 
 ## Step 3: Add storage
 
 Atlas keeps its memory, chats and settings in storage that stays when the server restarts.
 
-1. In your Railway project, right-click the **atlas-public** box, or an empty spot on the canvas, and choose **Attach volume** (it may say **Add Volume**). Or press **Ctrl+K** (on a Mac, **Cmd+K**), type `volume` and choose **Add Volume**. If Railway asks which service it's for, pick **atlas-public**.
-2. Set the **mount path** to exactly: `/data`
-3. Save.
+1. In your Railway project, right-click the **atlas-public** box and choose **Attach volume**. (Or press **Ctrl+K**, on a Mac **Cmd+K**, type `volume`, choose the volume option and pick **atlas-public**.)
+2. Railway asks for the **mount path**. Type exactly `/data` and press Enter.
+3. Don't deploy yet. Railway collects your changes in an **Apply changes** bar at the top, and you'll deploy them all at once at the end of Step 4.
 
 ## Step 4: Set your password and your secret key
 
-Click the **atlas-public** box, open the **Variables** tab, and add these two. Use **New Variable** for each one.
+Click the **atlas-public** box, open the **Variables** tab, and add these two. Use **New Variable** for each one, then click **Add**. Ignore the **Suggested Variables** list Railway shows: you only need these two.
 
 **`SETUP_PASSWORD`** is the password you'll use to log in to Atlas. Make it long and hard to guess, because Atlas is on the internet and anyone who has the password can use it.
 
@@ -62,16 +62,16 @@ Click the **atlas-public** box, open the **Variables** tab, and add these two. U
 
 Copy the long line it prints into the variable.
 
-> **Keep both safe, somewhere like a password manager.** Never change `ENCRYPTION_KEY` once Atlas is running: if you do, Atlas can no longer open what it stored, and you'd have to enter every key again. Never share either one, and never put them in the code on GitHub.
+> **Keep both safe, somewhere like a password manager.** Never change `ENCRYPTION_KEY` once Atlas is running: if you do, Atlas can no longer open what it stored, and you'd have to enter every key again. (If Atlas ever started with storage but without `ENCRYPTION_KEY`, it made its own key and keeps it in the storage. That works too, but then don't add one later.) Never share either one, and never put them in the code on GitHub.
 
-Railway asks to **Deploy** the changes. Click it.
+Check that both variables are in the list, then click the purple **Deploy** button in the **Apply changes** bar at the top. Nothing takes effect until you do: skip it, and Atlas never gets your password.
 
 ## Step 5: Give Atlas a web address
 
 1. In the **atlas-public** box, open **Settings**, then **Networking**.
-2. Click **Generate Domain**.
+2. Click **Generate Domain**. Railway asks for a port: choose **8080**. Not the other number it may offer, which is only used inside Atlas.
 
-You get an address like `atlas-public-production-1234.up.railway.app`. Wait until the box shows **Active** (a few minutes), then open the address in your browser.
+You get an address like `atlas-public-production-1234.up.railway.app`. Wait until the deploy shows **Active** and the box says **Online** (a few minutes), then open the address in your browser.
 
 ## Step 6: Log in and connect your AI
 
@@ -132,8 +132,8 @@ Railway notices and updates your Atlas within a few minutes. Your chats, memory 
 
 | What you see | What to do |
 |---|---|
-| The deploy fails right at the start | Check Step 3: the volume must be mounted at exactly `/data`. |
-| The address says "Application failed to respond" | Wait a few minutes after a deploy. If it stays, open the **Deployments** tab in Railway, then **View logs**, and look at the last red lines. |
+| Atlas keeps restarting, or says **Crashed** | Open **Deployments**, then **View logs**. A line with `FATAL` says what's missing: storage at `/data` (Step 3) or `SETUP_PASSWORD` (Step 4). Fix it, then click **Deploy** again. |
+| The address says "Application failed to respond" | Wait a few minutes after a deploy. Check that the domain's port is **8080** (Settings, then Networking). If it stays, open the **Deployments** tab in Railway, then **View logs**, and look at the last red lines. |
 | Your password doesn't work | Check `SETUP_PASSWORD` in Railway's **Variables**. It's case-sensitive, so watch for extra spaces. |
 | Atlas says the AI isn't connected | Go to **Settings → AI** in Atlas and run the sign-in again (Step 6). |
 | The office looks old after an update | Close the tab and open it again. |
